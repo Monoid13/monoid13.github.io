@@ -18,7 +18,7 @@ window.SITE = {
     "avatar": "",
     "banner": "",
     "email": "jw2585@cam.ac.uk",
-    "cvUrl": "assets/Joe_Wu_CV.pdf?v=13",
+    "cvUrl": "assets/Joe_Wu_CV.pdf?v=14",
     "motto": {
       "quote": "The Qian Hexagram represents a person's life of striving and shouldering a mission, taking on the destiny of heaven, and fulfilling their own life values.",
       "source": "Professor Zeng Shiqiang",
