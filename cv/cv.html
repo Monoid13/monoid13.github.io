@@ -50,56 +50,60 @@
   </ul>
 </div>
 
-<h2>Trading Experience</h2>
+<h2>Trading</h2>
 <div class="entry">
   <div class="row"><span class="title">Optiver</span><span class="date">Oct – Dec 2026</span></div>
   <div class="sub">Cambridge vs Oxford Trading Academy</div>
   <ul>
-    <li>Placed 7th of 62 teams in the Cambridge cohort of an 8-week quantitative trading programme spanning options, ETFs, and futures.</li>
-    <li>Implemented Black-Scholes option pricing and engineered an algorithmic trading bot in Python.</li>
-    <li>Trained a neural network on historical price trends, then removed it from live execution due to prohibitive inference latency.</li>
+    <li>Finished 7th of 62 teams in the Cambridge cohort of an 8-week trading programme covering options, ETFs and futures.</li>
+    <li>Wrote a Black–Scholes pricer and an algorithmic trading bot in Python.</li>
+    <li>Trained a neural network on historical prices, then took it out of live trading because inference was too slow.</li>
   </ul>
 </div>
 <div class="entry">
   <div class="row"><span class="title">Wintermute</span><span class="date">Nov 2026</span></div>
   <div class="sub">Industry Workshop</div>
-  <ul><li>Placed 1st of 30 participants in a Blotto game-theory tournament, outperforming opponents through strategic resource allocation and disciplined bet sizing.</li></ul>
+  <ul><li>Won a Colonel Blotto game-theory tournament (1st of 30).</li></ul>
 </div>
 <div class="entry">
   <div class="row"><span class="title">Susquehanna</span><span class="date">Nov 2026</span></div>
   <div class="sub">Brainteaser Battles</div>
-  <ul><li>Placed 5th in a space-themed puzzle competition requiring intuition, teamwork, and general knowledge.</li></ul>
+  <ul><li>Came 5th in a space-themed team puzzle competition.</li></ul>
 </div>
 
 <h2>Projects</h2>
 <div class="entry">
   <div class="row"><span class="project-title">Optibook Trading Bot <span class="sub">— Python</span></span><span class="date">Nov 2026</span></div>
   <ul>
-    <li>Engineered and deployed three live strategies on Optiver's Optibook exchange—queue-priority market making, taking stale quotes, and timing orders ahead of predictable sweeps—earning ~6,900, 6,100, and 1,300 per hour respectively.</li>
-    <li>Estimated fair value from competing market quotes, dynamically tuned per-stock edge using a multi-armed bandit scored on 5-second markouts, and capped futures and options exposure via Black-Scholes delta hedging.</li>
-    <li>Built fill-level logging with 5 s and 20 s markouts to evaluate strategy performance while adhering strictly to exchange rate limits.</li>
+    <li>Ran three live strategies on Optiver's Optibook exchange: market making with queue priority, picking off stale quotes, and getting in ahead of predictable sweeps. They made about 6,900, 6,100 and 1,300 per hour.</li>
+    <li>Priced each stock from the other quotes in the market, set the edge per stock with a multi-armed bandit scored on 5-second markouts, and kept futures and options exposure down with Black–Scholes delta hedging.</li>
+    <li>Logged every fill with 5 s and 20 s markouts to see which strategies were actually making money, while staying inside the exchange's rate limits.</li>
   </ul>
 </div>
 <div class="entry">
-  <div class="row"><span class="project-title"><a class="link" href="https://github.com/Monoid13/Monte-Carlo-option-pricer">Monte-Carlo Options Pricer</a> <span class="sub">— Python, NumPy</span></span><span class="date">Dec 2026</span></div>
+  <div class="row"><span class="project-title"><a class="link" href="https://github.com/Monoid13/Monte-Carlo-option-pricer">Monte-Carlo Options Pricer</a> <span class="sub">— Python, NumPy, C++</span></span><span class="date">Dec 2026</span></div>
   <ul>
-    <li>Built a vectorised Monte Carlo engine for European, Asian, barrier, lookback and American options under exact geometric Brownian motion, with antithetic and control variates.</li>
-    <li>Implemented Longstaff–Schwartz early-exercise valuation and common-random-number Greeks; reports standard errors and 95% confidence intervals with Black–Scholes and closed-form benchmarks.</li>
+    <li>Prices European, Asian, barrier, lookback and American (Longstaff–Schwartz) options under GBM, with error bars, checked against Black–Scholes and other closed forms.</li>
+    <li>Variance reduction with antithetics, control variates and Sobol sequences with a Brownian bridge (about 150× smaller error on Asians). Greeks by bumping, pathwise and likelihood-ratio methods.</li>
+    <li>Wrote a multithreaded C++ version (std::thread, SIMD) that is about 30× faster than NumPy on 4 cores and gives the same answer for any number of threads.</li>
   </ul>
 </div>
 <div class="entry">
   <div class="row"><span class="project-title"><a class="link" href="https://github.com/tcinfinity/camhack2026">Last Signal (CamHack 2026 Hackathon)</a> <span class="sub">— Godot, Blender</span></span><span class="date">Nov 2026</span></div>
-  <ul><li>Co-developed a signal-delay game where players pilot a Mars rover from Earth, program its drill, and battle a Blender-sculpted boss; produced graphics, sound effects, and music while driving debugging and playtesting.</li></ul>
+  <ul>
+    <li>Team game: drive a Mars rover from Earth with a signal delay, program its drill and fight a boss sculpted in Blender.</li>
+    <li>Made the graphics, sound effects and music, and did much of the debugging and playtesting.</li>
+  </ul>
 </div>
 <div class="entry">
   <div class="project-title"><a class="link" href="https://github.com/Monoid13/openweather-weather-cli">OpenWeather API Client</a> <span class="sub">— Python</span></div>
-  <ul><li>Developed a Python client integrating with the OpenWeather API to retrieve and track recent weather data.</li></ul>
+  <ul><li>Small command-line tool that pulls and tracks recent weather data from the OpenWeather API.</li></ul>
 </div>
 
-<h2>Mathematics Olympiad Achievements</h2>
+<h2>Maths Olympiads</h2>
 <div class="entry">
   <div class="row"><span class="title">British Mathematical Olympiad Round 1 (BMO1)</span><span class="date">2024</span></div>
-  <div class="sub">UKMT — Distinction (scored 38/60, top 10.4%)</div>
+  <div class="sub">UKMT — Distinction, 38/60 (top 10.4%)</div>
 </div>
 <div class="entry">
   <div class="row"><span class="title">UKMT National Olympiad Awards</span><span class="date">2022 – 2023</span></div>
@@ -110,21 +114,21 @@
 <div class="entry">
   <div class="row"><span class="title">Orfium</span><span class="date">Aug 2024</span></div>
   <div class="sub">Summer Work Experience, System Administration</div>
-  <ul><li>Supported server hardware replacements and shadowed system administrators during daily security checks.</li></ul>
+  <ul><li>Helped replace server hardware and sat in on the sysadmins' daily security checks.</li></ul>
 </div>
 <div class="entry">
   <div class="row"><span class="title">Santander</span><span class="date">Jul 2024</span></div>
   <div class="sub">Summer Work Experience</div>
-  <ul><li>Shadowed quantitative methodology and risk teams to study institutional bank structure and quantitative risk measurement frameworks.</li></ul>
+  <ul><li>Shadowed the quantitative methodology and risk teams, learning how a bank is organised and how it measures risk.</li></ul>
 </div>
 
 <h2>Skills &amp; Interests</h2>
 <div class="skills">
-  <div class="skill-name">Programming</div><div>Python (NumPy, pandas, PyTorch), C++</div>
-  <div class="skill-name">Mathematics</div><div>Probability, Combinatorics, Statistics, Markov Chains, Game Theory, Algorithms and Data Structures</div>
+  <div class="skill-name">Programming</div><div>Python (NumPy, pandas, PyTorch), C++, algorithms and data structures</div>
+  <div class="skill-name">Mathematics</div><div>Probability, statistics, combinatorics, Markov chains, game theory</div>
   <div class="skill-name">Languages</div><div>English (native), Mandarin (native), German (A2)</div>
   <div class="skill-name">Music</div><div>Violin (ABRSM Grade 8)</div>
-  <div class="skill-name">Interests</div><div>Poker (Cambridge Poker Society), Cycling, Running</div>
+  <div class="skill-name">Interests</div><div>Poker (Cambridge Poker Society), cycling, running</div>
 </div>
 </body>
 </html>
