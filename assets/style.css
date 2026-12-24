@@ -767,7 +767,7 @@ html.home-tighter .social svg, html.home-tighter .cv-glyph { transform: scale(.8
 }
 
 
-/* projects under the links on the home page */
+/* projects on the home page: under the links on narrow windows, in a panel to the right on wide ones (below) */
 .hp { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
 .hp-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .hp-title::after { display: none; }
@@ -786,3 +786,21 @@ html.home-hp-compact .hp { display: flex; flex-wrap: wrap; align-items: baseline
 html.home-hx-compact .hp { margin-top: 8px; padding-top: 6px; }
 html.home-hx-compact .hx-en { display: none; }
 html.home-hx-compact .social-row { margin-top: 2px; }
+/* wide windows: the projects sit in their own panel to the right; the main panel moves left only when there is no room beside it */
+@media (min-width: 1000px) {
+  html.home { --hp-w: clamp(216px, 19vw, 270px); }
+  html.home main.wrap.has-hp { --main-w: min(930px, 100% - var(--hp-w) - 40px); width: var(--main-w);
+    margin-left: min((100% - var(--main-w)) / 2, 100% - var(--main-w) - var(--hp-w) - 28px); }
+  html.home .has-hp .hp { position: absolute; top: -1px; left: calc(100% + 16px); width: var(--hp-w); margin: 0; padding: 18px 20px 20px; display: block;
+    border: 1px solid var(--outline); border-radius: 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .6); }
+  html.home .has-hp .hp-title { margin: 0 0 12px; }
+  html.home .has-hp .hp-list { display: grid; gap: 13px; }
+  html.home .has-hp .hp-list li { display: block; margin: 0; }
+  html.home .has-hp .hp-name { white-space: normal; }
+  html.home .has-hp .hp-sub { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; }
+  html.home.hp-side-tight .has-hp .hp { padding: 12px 16px 14px; }
+  html.home.hp-side-tight .has-hp .hp-title { margin-bottom: 8px; }
+  html.home.hp-side-tight .has-hp .hp-list { gap: 8px; }
+  html.home.hp-side-tight .has-hp .hp-sub { margin-top: 0; font-size: 12.5px; line-height: 1.38; }
+  html.home.hp-side-short .has-hp .hp-sub { display: none; }
+}
