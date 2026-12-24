@@ -65,17 +65,32 @@ window.SITE = {
       {
         "name": "Monte Carlo option pricer",
         "url": "https://github.com/Monoid13/Monte-Carlo-option-pricer",
-        "text": "NumPy pricer for European, Asian, barrier, lookback and American options, with Greeks"
+        "text": "NumPy pricer for exotic and American options, with Greeks and a multithreaded C++ engine"
       },
       {
-        "name": "QuantPrep",
-        "url": "https://github.com/Monoid13/Quant2027Prep",
-        "text": "C++ / Qt mobile app for quant interviews: Zetamac drills, a question bank and a Hold'em trainer"
+        "name": "Vatayana",
+        "url": "https://github.com/Monoid13/VatayanaOS",
+        "text": "Linux desktop built on Kubuntu that feels familiar to Windows users"
       },
       {
         "name": "Last Signal · CamHack 2026",
         "url": "https://github.com/tcinfinity/camhack2026",
-        "text": "Godot game on the theme Out of Sync: steer a Mars rover from Earth through the signal delay"
+        "text": "Godot game: steer a Mars rover from Earth through the signal delay"
+      },
+      {
+        "name": "How prices react to news",
+        "url": "https://github.com/Monoid13/Model-ImpactOfNewsOnPrice",
+        "text": "Study of 28,514 US earnings announcements: how fast prices move, and whether they drift"
+      },
+      {
+        "name": "OpenWeather client",
+        "url": "https://github.com/Monoid13/openweather-weather-cli",
+        "text": "Python command-line tool for current weather and forecasts"
+      },
+      {
+        "name": "QuantPrep",
+        "url": "https://github.com/Monoid13/Quant2027Prep",
+        "text": "C++ / Qt app for quant interviews: mental maths, a question bank and a Hold'em trainer"
       }
     ]
   },

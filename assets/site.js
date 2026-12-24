@@ -423,7 +423,7 @@
       (social.length ? '<div class="social-row">' + social.join("") + "</div>" : "") +
       homeProjects(site.homeProjects);
   }
-  function homeProjects(hp) {                               // a short list of projects under the links on the home page
+  function homeProjects(hp) {                               // projects on the home page: a panel on the right, or a list under the links on narrow windows
     var list = hp && hp.show !== false ? items(hp.items).filter(function (x) { return x.name; }) : [];
     if (!list.length) return "";
     return '<section class="hp" aria-label="' + esc(hp.title || "Projects") + '"><h2 class="hp-title">' + esc(hp.title || "Projects") + '</h2><ul class="hp-list">' +
@@ -469,6 +469,14 @@
     if (o > 0) root.classList.add("home-hx-compact");     // and drop the English lines under the hexagrams
     else if ((o = over()) < 0) banner.style.height = Math.min(base * 1.5, banner.offsetHeight - o) + "px";   // a compact layout can leave room: give it to the banner
     main.style.flex = "";
+    var hp = main.querySelector(".hp"), clk = document.querySelector(".clk");
+    root.classList.remove("hp-side-tight", "hp-side-short");
+    if (hp && getComputedStyle(hp).position === "absolute") {   // the side panel: tighten it, then show names only, if it would reach the clock
+      var limit = clk && clk.offsetHeight ? clk.getBoundingClientRect().top : window.innerHeight;
+      ["hp-side-tight", "hp-side-short"].forEach(function (c) {
+        if (hp.getBoundingClientRect().bottom + window.scrollY > limit - 8) root.classList.add(c);
+      });
+    }
     if (!fitBound) {
       fitBound = true;
       window.addEventListener("resize", fitHome);
@@ -1395,7 +1403,7 @@
         '<nav class="nav" aria-label="Pages">' + navLinks(pages, page) +
         '<button class="theme-btn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">' + themeIcon() + "</button></nav>" +
       "</div></header>" +
-      '<main class="wrap">' +
+      '<main class="wrap' + (isHome && homeProjects(site.homeProjects) ? " has-hp" : "") + '">' +
         (page.title === "IA" ? '<div class="hx-panel">' + ZHUN + "</div>" : "") +
         (isHome ? home(page, site)
                 : '<h1 class="page-title">' + esc(page.title) + "</h1>" + (page.intro ? '<p class="desc">' + inline(page.intro) + "</p>" : "") + sectionsFor(page, site, false)) +
@@ -1406,7 +1414,7 @@
     root.classList.toggle("has-clock", s.clock !== false);
 
     root.classList.toggle("home", !!isHome);
-    if (!isHome) root.classList.remove("home-tight", "home-tighter", "home-no-banner", "home-clock-min", "home-hp-compact", "home-hx-compact");
+    if (!isHome) root.classList.remove("home-tight", "home-tighter", "home-no-banner", "home-clock-min", "home-hp-compact", "home-hx-compact", "hp-side-tight", "hp-side-short");
     if (isHome) fitHome();
     var canvas = app.querySelector(".banner canvas");
     if (canvas) startBanner(canvas);
