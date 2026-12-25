@@ -68,7 +68,7 @@ window.SITE = {
         "text": "NumPy pricer for exotic and American options, with Greeks and a multithreaded C++ engine"
       },
       {
-        "name": "Vatayana",
+        "name": "VatayanaOS",
         "url": "https://github.com/Monoid13/VatayanaOS",
         "text": "Linux desktop built on Kubuntu that feels familiar to Windows users"
       },
@@ -88,7 +88,7 @@ window.SITE = {
         "text": "Python command-line tool for current weather and forecasts"
       },
       {
-        "name": "Toilet Trader",
+        "name": "Quant Prep App",
         "url": "toilet-trader/",
         "text": "58 quant interview games in C++ / Qt, from mental maths to market making and poker. Play it here"
       }
@@ -118,7 +118,7 @@ window.SITE = {
       "sections": "theorems, tripos"
     },
     {
-      "title": "Toilet Trader",
+      "title": "Quant Prep App",
       "url": "toilet-trader/",
       "group": "Subpages"
     }

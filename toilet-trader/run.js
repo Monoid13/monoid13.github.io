@@ -1,6 +1,6 @@
-// Starts Toilet Trader in the page. Scores and questions are kept in this browser (IndexedDB), settings in localStorage.
+// Starts Quant Prep App in the page. Scores and questions are kept in this browser (IndexedDB), settings in localStorage.
 (function () {
-  var BUILD = "22f19c275b", DATA = "/home/web_user/.local/share", STORE = "toilet-trader", UNSAVED = "toilet-trader-unsaved";
+  var BUILD = "5f0d7fe9e9", DATA = "/home/web_user/.local/share", STORE = "toilet-trader", UNSAVED = "toilet-trader-unsaved";
   var loading = document.getElementById("loading"), status = document.getElementById("status"), bar = document.getElementById("bar"), note = document.getElementById("note"), retry = document.getElementById("retry");
   retry.addEventListener("click", function () { location.reload(); });
   var app = null, saving = 0, savedAt = 0, again = false, release = null, downloading = false;
@@ -166,7 +166,7 @@
         entryFunction: window.QuantPrep_entry,
         containerElements: [document.getElementById("screen")],
         onLoaded: function () { loading.hidden = true; },
-        onExit: function (e) { saveNow(); fail(e.crashed ? "Toilet Trader stopped unexpectedly." : "Toilet Trader has closed."); }
+        onExit: function (e) { saveNow(); fail(e.crashed ? "Quant Prep App stopped unexpectedly." : "Quant Prep App has closed."); }
       }
     });
   }
@@ -176,7 +176,7 @@
       console.error(e);
       if (downloading) return fail("The download was interrupted. Check your connection and try again.");
       if (window.caches) caches.delete(STORE);             // in case the kept copy is damaged
-      fail("Toilet Trader could not start: " + e.message.replace(/\.+$/, "") + ".");
+      fail("Quant Prep App could not start: " + e.message.replace(/\.+$/, "") + ".");
     });
   }
 
@@ -195,14 +195,14 @@
   }
 
   if (!window.WebAssembly || !window.DecompressionStream) {
-    fail("Toilet Trader needs a newer browser.");
+    fail("Quant Prep App needs a newer browser.");
   } else if (!canDraw()) {
-    fail("Toilet Trader needs WebGL, which is turned off or missing in this browser.");
+    fail("Quant Prep App needs WebGL, which is turned off or missing in this browser.");
   } else if (navigator.locks) {
     // One tab at a time: two would overwrite each other's scores.
     navigator.locks.request("toilet-trader", { ifAvailable: true }, function (lock) {
       if (lock) return hold();
-      status.textContent = "Toilet Trader is open in another tab. Close it there and it will start here.";
+      status.textContent = "Quant Prep App is open in another tab. Close it there and it will start here.";
       navigator.locks.request("toilet-trader", hold);
     });
   } else {
