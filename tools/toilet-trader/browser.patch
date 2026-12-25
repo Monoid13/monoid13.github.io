@@ -26,6 +26,19 @@ index 8aebe6b..85f4064 100644
  if(MSVC)
      target_compile_options(QuantPrep PRIVATE /utf-8)
  endif()
+diff --git a/app/qml/CameraPage.qml b/app/qml/CameraPage.qml
+index d340806..753b0f4 100644
+--- a/app/qml/CameraPage.qml
++++ b/app/qml/CameraPage.qml
+@@ -81,7 +81,7 @@ Page {
+             color: Theme.text
+             text: page.error !== "" ? page.error
+                   : permission.status === Qt.PermissionStatus.Denied
+-                    ? "Camera access is off for Toilet Trader. Turn it on in the phone's Settings, or add a photo from your library instead."
++                    ? "Camera access is off for Quant Prep App. Turn it on in the phone's Settings, or add a photo from your library instead."
+                   : devices.videoInputs.length === 0 ? "No camera found on this device."
+                   : "Waiting for camera access…"
+         }
 diff --git a/app/qml/GameCatalog.qml b/app/qml/GameCatalog.qml
 index 8683c8d..e3a3aaa 100644
 --- a/app/qml/GameCatalog.qml
@@ -40,11 +53,15 @@ index 8683c8d..e3a3aaa 100644
            statsKeys: ["reaction"],
            subtitle: "Tap the moment the panel turns green. Five rounds, averaged; tapping early restarts "
 diff --git a/app/qml/HomePage.qml b/app/qml/HomePage.qml
-index bf05b87..b2e7e8a 100644
+index bf05b87..affc808 100644
 --- a/app/qml/HomePage.qml
 +++ b/app/qml/HomePage.qml
-@@ -10,14 +10,50 @@ Page {
-     title: "Toilet Trader"
+@@ -7,17 +7,53 @@ import QuantPrep
+ // Touch and hold an icon for its description and best score.
+ Page {
+     id: page
+-    title: "Toilet Trader"
++    title: "Quant Prep App"
      background: PageBackground {}
  
 -    readonly property real columnWidth: Math.min(width - Theme.gutter * 2, Theme.maxContentWidth)
@@ -287,7 +304,7 @@ index 73d0779..5176570 100644
          }
      }
 diff --git a/app/qml/Main.qml b/app/qml/Main.qml
-index 9765eb7..0334dd2 100644
+index 9765eb7..4c41fbf 100644
 --- a/app/qml/Main.qml
 +++ b/app/qml/Main.qml
 @@ -7,6 +7,8 @@ import QuantPrep
@@ -299,6 +316,15 @@ index 9765eb7..0334dd2 100644
  
      // Phones and tablets always get the whole screen. On desktop (the Windows exe, Linux) DesktopWindow sizes
      // and places the window (as last time, or a phone-like portrait about 88% of the screen's height on the
+@@ -18,7 +20,7 @@ ApplicationWindow {
+     minimumWidth: mobile ? 0 : Math.round(360 * Theme.zoom)
+     minimumHeight: mobile ? 0 : Math.round(560 * Theme.zoom)
+     visible: mobile
+-    title: "Toilet Trader"
++    title: "Quant Prep App"
+     color: Theme.background
+     // The bundled font (see main.cpp) has every symbol the app draws; controls inherit it.
+     font.family: "DejaVu Sans"
 @@ -169,7 +171,7 @@ ApplicationWindow {
              background: PageBackground { overlays: false }
              Material.elevation: 0
@@ -393,10 +419,10 @@ index a59f267..2de1730 100644
          }
  
 diff --git a/app/qml/SettingsPage.qml b/app/qml/SettingsPage.qml
-index b8e2555..7d5553b 100644
+index b8e2555..492d024 100644
 --- a/app/qml/SettingsPage.qml
 +++ b/app/qml/SettingsPage.qml
-@@ -39,6 +39,14 @@ Page {
+@@ -39,12 +39,20 @@ Page {
      }
  
      function exportBackup() {
@@ -411,9 +437,28 @@ index b8e2555..7d5553b 100644
          if (Backup.saveDialogSupported) {
              exportDialog.open()
              return
-@@ -67,15 +75,24 @@ Page {
+         }
+         const result = Backup.exportToDocuments()
+-        showBackupResult(result, "Saved to Files › On My iPhone › Toilet Trader: " + result.summary + ".")
++        showBackupResult(result, "Saved to Files › On My iPhone › Quant Prep App: " + result.summary + ".")
+     }
+ 
+     FileDialog {
+@@ -52,7 +60,7 @@ Page {
+         title: "Save backup"
+         fileMode: FileDialog.SaveFile
+         defaultSuffix: "json"
+-        nameFilters: ["Toilet Trader backup (*.json)"]
++        nameFilters: ["Quant Prep App backup (*.json)"]
+         currentFolder: StandardPaths.standardLocations(StandardPaths.DocumentsLocation)[0]
+         selectedFile: currentFolder + "/" + Backup.suggestedFileName()
+         onAccepted: {
+@@ -65,17 +73,26 @@ Page {
+         id: importDialog
+         title: "Choose a backup"
          fileMode: FileDialog.OpenFile
-         nameFilters: ["Toilet Trader backup (*.json)", "All files (*)"]
+-        nameFilters: ["Toilet Trader backup (*.json)", "All files (*)"]
++        nameFilters: ["Quant Prep App backup (*.json)", "All files (*)"]
          currentFolder: StandardPaths.standardLocations(StandardPaths.DocumentsLocation)[0]
 -        onAccepted: {
 -            const info = Backup.inspect(selectedFile)
@@ -444,6 +489,15 @@ index b8e2555..7d5553b 100644
      }
  
      Dialog {
+@@ -96,7 +113,7 @@ Page {
+             wrapMode: Text.WordWrap
+             text: !page.pendingImport ? ""
+                   : "Backup from " + (page.pendingImport.created || "an unknown date")
+-                    + (page.pendingImport.app ? " (Toilet Trader " + page.pendingImport.app + ")" : "") + ":\n"
++                    + (page.pendingImport.app ? " (Quant Prep App " + page.pendingImport.app + ")" : "") + ":\n"
+                     + page.pendingImport.summary + ".\n\n"
+                     + "This replaces everything on this device: questions, notes, photos, scores and settings. "
+                     + "A safety copy of your current data is kept, so you can undo it."
 @@ -415,7 +432,7 @@ Page {
                      font.pixelSize: 15
                      variant: "tonal"
@@ -462,6 +516,61 @@ index b8e2555..7d5553b 100644
                        + (StorageStatus.lastSaved !== "" ? " · last saved " + StorageStatus.lastSaved : "")
                  color: Theme.textMuted
                  font.pixelSize: Theme.fontLabel
+@@ -487,7 +504,7 @@ Page {
+                     Layout.fillWidth: true
+                     spacing: 2
+                     Label {
+-                        text: "Toilet Trader " + AppSettings.version
++                        text: "Quant Prep App " + AppSettings.version
+                         font.pixelSize: Theme.fontTitle
+                         font.bold: true
+                     }
+diff --git a/app/src/backup.cpp b/app/src/backup.cpp
+index a4d0030..2a96899 100644
+--- a/app/src/backup.cpp
++++ b/app/src/backup.cpp
+@@ -101,7 +101,7 @@ bool Backup::canUndoImport() const
+ 
+ QString Backup::suggestedFileName() const
+ {
+-    return QStringLiteral("ToiletTrader-backup-%1.json").arg(QDate::currentDate().toString(Qt::ISODate));
++    return QStringLiteral("QuantPrepApp-backup-%1.json").arg(QDate::currentDate().toString(Qt::ISODate));
+ }
+ 
+ QByteArray Backup::build() const
+@@ -141,16 +141,16 @@ bool Backup::parse(const QByteArray& bytes, QJsonObject* root, QString* error)
+     QJsonParseError err;
+     const QJsonDocument doc = QJsonDocument::fromJson(bytes, &err);
+     if (err.error != QJsonParseError::NoError || !doc.isObject()) {
+-        *error = QStringLiteral("That file is not a Toilet Trader backup (it is not valid JSON).");
++        *error = QStringLiteral("That file is not a Quant Prep App backup (it is not valid JSON).");
+         return false;
+     }
+     *root = doc.object();
+     if (root->value(QStringLiteral("format")).toString() != kFormat) {
+-        *error = QStringLiteral("That file is not a Toilet Trader backup.");
++        *error = QStringLiteral("That file is not a Quant Prep App backup.");
+         return false;
+     }
+     if (root->value(QStringLiteral("version")).toInt() > kVersion) {
+-        *error = QStringLiteral("This backup was made by a newer version of Toilet Trader. Update the app first.");
++        *error = QStringLiteral("This backup was made by a newer version of Quant Prep App. Update the app first.");
+         return false;
+     }
+     if (!root->value(QStringLiteral("files")).isObject()) {
+diff --git a/app/src/backup.h b/app/src/backup.h
+index 6de4cf0..d6e5c7a 100644
+--- a/app/src/backup.h
++++ b/app/src/backup.h
+@@ -32,7 +32,7 @@ public:
+     bool saveDialogSupported() const;
+     bool canUndoImport() const;
+ 
+-    // A file name such as "ToiletTrader-backup-2026-12-11.json".
++    // A file name such as "QuantPrepApp-backup-2026-12-11.json".
+     Q_INVOKABLE QString suggestedFileName() const;
+     // Writes a backup to `target` (a file or content URL). Returns { ok, error, path, summary }.
+     Q_INVOKABLE QVariantMap exportTo(const QUrl& target);
 diff --git a/app/src/webfiles.cpp b/app/src/webfiles.cpp
 new file mode 100644
 index 0000000..a4d41a6

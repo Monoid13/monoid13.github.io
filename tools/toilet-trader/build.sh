@@ -38,4 +38,4 @@ gzip -9 -n -c "$WORK/build/app/QuantPrep.wasm" > "$OUT/ToiletTrader.wasm.gz"
 BUILD=$(cat "$OUT/ToiletTrader.wasm.gz" "$OUT/ToiletTrader.js" "$OUT/qtloader.js" | sha256sum | cut -c1-10)
 sed -i -E "s/BUILD = \"[^\"]+\"/BUILD = \"$BUILD\"/" "$OUT/run.js"
 sed -i -E "s/\?v=[0-9a-z.]+\"/?v=$BUILD\"/" "$OUT/index.html"
-echo "Built Toilet Trader $(sed -nE 's/^project\(QuantPrep VERSION ([0-9.]+).*/\1/p' "$SRC/CMakeLists.txt") as $BUILD"
+echo "Built Quant Prep App $(sed -nE 's/^project\(QuantPrep VERSION ([0-9.]+).*/\1/p' "$SRC/CMakeLists.txt") as $BUILD"
