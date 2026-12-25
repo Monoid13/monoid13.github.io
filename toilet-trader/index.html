@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Toilet Trader | 141319</title>
+  <meta name="description" content="Quant trader interview practice, running in the browser.">
+  <meta name="theme-color" content="#08171f">
+  <link rel="icon" href="icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #08171f; color: #d7e4ea; font: 300 16px/1.5 Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { display: flex; flex-direction: column; height: 100dvh; box-sizing: border-box;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    header { flex: none; display: flex; justify-content: space-between; align-items: center; height: 36px; padding: 0 14px; font-size: 14px;
+      border-bottom: 1px solid rgba(201, 162, 39, .45); }
+    a { color: #d4b552; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    #note { flex: none; margin: 0; padding: 6px 14px; font-size: 14px; text-align: center; background: #5a2a22; color: #fff; }
+    #note[hidden] { display: none; }
+    main { flex: 1; min-height: 0; position: relative; }
+    #screen { position: absolute; inset: 0; touch-action: none; }
+    #loading { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      padding: 24px; text-align: center; background: #08171f; }
+    #loading[hidden] { display: none; }
+    #loading img { width: 84px; height: 84px; border-radius: 18px; }
+    #loading h1 { margin: 0; font: 600 34px/1.1 "Cormorant Garamond", Georgia, serif; }
+    #loading p { margin: 0; color: #8ea6b3; max-width: 34em; }
+    progress { width: min(260px, 70vw); height: 6px; accent-color: #c9a227; }
+  </style>
+</head>
+<body>
+  <header><a href="../">‹ Joe Wu</a><a href="https://github.com/Monoid13/Toilet-Trader">Source</a></header>
+  <p id="note" role="alert" hidden>This browser isn't saving your scores, so they will be lost when you leave. To keep them, export a backup in Settings.</p>
+  <main>
+    <div id="screen"></div>
+    <div id="loading">
+      <img src="icon.png" alt="">
+      <h1>Toilet Trader</h1>
+      <progress id="bar" max="1" value="0" aria-label="Loading"></progress>
+      <p id="status" role="status">Loading…</p>
+      <noscript><p>This page needs JavaScript.</p></noscript>
+    </div>
+  </main>
+  <script src="qtloader.js?v=76fa46dfa0"></script>
+  <script src="ToiletTrader.js?v=76fa46dfa0"></script>
+  <script src="run.js?v=76fa46dfa0"></script>
+</body>
+</html>

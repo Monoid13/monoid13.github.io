@@ -88,9 +88,9 @@ window.SITE = {
         "text": "Python command-line tool for current weather and forecasts"
       },
       {
-        "name": "QuantPrep",
-        "url": "https://github.com/Monoid13/Quant2027Prep",
-        "text": "C++ / Qt app for quant interviews: mental maths, a question bank and a Hold'em trainer"
+        "name": "Toilet Trader",
+        "url": "toilet-trader/",
+        "text": "57 quant interview games in C++ / Qt, from mental maths to market making and poker. Play it here"
       }
     ]
   },
@@ -129,6 +129,11 @@ window.SITE = {
       "slug": "buddhism",
       "intro": "敬请期待。",
       "sections": "",
+      "group": "Subpages"
+    },
+    {
+      "title": "Toilet Trader",
+      "url": "toilet-trader/",
       "group": "Subpages"
     }
   ],

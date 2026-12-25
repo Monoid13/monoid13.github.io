@@ -344,7 +344,7 @@
       var s = i === 0 ? "" : slug(p.slug || p.title);   // an optional "slug" keeps links readable for non-Latin titles
       while (seen[s]) s += "-2";
       seen[s] = true;
-      return { title: p.title, intro: p.intro, slug: s, keys: list(p.sections), group: p.group || "" };
+      return { title: p.title, intro: p.intro, slug: s, keys: list(p.sections), group: p.group || "", url: safeUrl(p.url) };   // a "url" makes it a plain menu link
     });
   }
   function currentSlug() { var m = location.hash.match(/^#\/([\w-]*)/); return m ? m[1] : ""; }
@@ -384,7 +384,7 @@
 
   /* top menu: pages with a "group" sit in a drop-down named after it */
   function navLinks(pages, page) {
-    function link(x) { return '<a href="#/' + x.slug + '"' + (x === page ? ' class="active" aria-current="page"' : "") + ">" + esc(x.title) + "</a>"; }
+    function link(x) { return x.url ? a(esc(x.title), x.url) : '<a href="#/' + x.slug + '"' + (x === page ? ' class="active" aria-current="page"' : "") + ">" + esc(x.title) + "</a>"; }
     var out = [], groups = {};
     pages.forEach(function (x) {
       if (!x.group) return out.push(link(x));
@@ -1390,7 +1390,7 @@
     }
     var s = site.settings || {}, p = site.profile || {};
     var pages = pagesOf(site), cur = currentSlug();
-    var page = pages.filter(function (x) { return x.slug === cur; })[0] || pages[0];
+    var page = pages.filter(function (x) { return x.slug === cur && !x.url; })[0] || pages[0];
     var isHome = page === pages[0];
     document.title = isHome ? (s.siteTitle || p.name || "Home") : page.title + " | " + (s.siteTitle || p.name || "");
     setMeta("description", s.description);
