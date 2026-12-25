@@ -379,7 +379,10 @@
     Array.prototype.forEach.call(document.querySelectorAll(".nav-group[open]"), function (g) { if (!g.contains(e.target)) g.open = false; });
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") Array.prototype.forEach.call(document.querySelectorAll(".nav-group[open]"), function (g) { g.open = false; });
+    if (e.key === "Escape") Array.prototype.forEach.call(document.querySelectorAll(".nav-group[open]"), function (g) {
+      if (g.contains(document.activeElement)) g.querySelector("summary").focus();
+      g.open = false;
+    });
   });
 
   /* top menu: pages with a "group" sit in a drop-down named after it */

@@ -740,6 +740,11 @@ html.home-tighter .social svg, html.home-tighter .cv-glyph { transform: scale(.8
   html.home-clock-min .footer > .wrap, html.home-clock-min .clk-date { display: none; }
   html.home-clock-min .clk { margin-top: 0; padding: 1px 10px; border-color: transparent; background: transparent; }
 }
+/* other pages scroll under the clock, so it stays in the footer until there is room beside the panel */
+@media (max-width: 1430px) {
+  html:not(.home) .clk { position: static; margin: 10px auto 0; align-items: center; text-align: center; flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 10px; padding: 5px 12px; box-shadow: none;
+    max-width: calc(100% - 32px); }
+}
 
 /* Footer */
 .footer { border-top: 2px solid var(--accent); background: var(--footer-bg); color: var(--footer-text); text-align: center; font-size: 13px; padding: 12px 0; margin-top: 56px; }
@@ -785,6 +790,8 @@ html.home-hp-compact .hp-title { margin: 0; }
 html.home-hp-compact .hp { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 html.home-hx-compact .hp { margin-top: 8px; padding-top: 6px; }
 html.home-hx-compact .hx-en { display: none; }
+html.home-hx-compact .hp { gap: 2px 12px; }
+html.home-hx-compact .hp-list li { margin: 0; font-size: 13px; line-height: 1.35; }
 html.home-hx-compact .social-row { margin-top: 2px; }
 /* wide windows: the projects sit in their own panel to the right; the main panel moves left only when there is no room beside it */
 @media (min-width: 1000px) {
@@ -798,9 +805,12 @@ html.home-hx-compact .social-row { margin-top: 2px; }
   html.home .has-hp .hp-list li { display: block; margin: 0; }
   html.home .has-hp .hp-name { white-space: normal; }
   html.home .has-hp .hp-sub { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; }
-  html.home.hp-side-tight .has-hp .hp { padding: 12px 16px 14px; }
-  html.home.hp-side-tight .has-hp .hp-title { margin-bottom: 8px; }
-  html.home.hp-side-tight .has-hp .hp-list { gap: 8px; }
-  html.home.hp-side-tight .has-hp .hp-sub { margin-top: 0; font-size: 12.5px; line-height: 1.38; }
+  html.home.hp-side-tight .has-hp .hp { padding: 9px 14px 10px; }
+  html.home.hp-side-tight .has-hp .hp-title { margin-bottom: 5px; }
+  html.home.hp-side-tight .has-hp .hp-list { gap: 5px; }
+  html.home.hp-side-tight .has-hp .hp-list li { line-height: 1.3; }
+  html.home.hp-side-tight .has-hp .hp-sub { margin-top: 0; font-size: 12px; line-height: 1.32; }
   html.home.hp-side-short .has-hp .hp-sub { display: none; }
 }
+html.home-hx-compact main.wrap { margin-top: 6px; padding-bottom: 4px; }
+html.home-hx-compact .footer { margin-top: 6px; padding: 4px 0; }

@@ -39,6 +39,220 @@ index 8683c8d..e3a3aaa 100644
            page: "ReactionPage", keywords: "reaction speed reflex green tap",
            statsKeys: ["reaction"],
            subtitle: "Tap the moment the panel turns green. Five rounds, averaged; tapping early restarts "
+diff --git a/app/qml/HomePage.qml b/app/qml/HomePage.qml
+index bf05b87..b2e7e8a 100644
+--- a/app/qml/HomePage.qml
++++ b/app/qml/HomePage.qml
+@@ -10,14 +10,50 @@ Page {
+     title: "Toilet Trader"
+     background: PageBackground {}
+ 
+-    readonly property real columnWidth: Math.min(width - Theme.gutter * 2, Theme.maxContentWidth)
++    // On a PC with a wide enough window every game fits on one screen, so nothing needs scrolling: the sections
++    // sit side by side and the icons are as big as the window allows. Null means the usual scrolling launcher.
++    readonly property var fit: DeviceInsets.mobile ? null : fitOnePage(width - Theme.gutter * 2, height - Theme.gutter - 8)
++    readonly property real headerWidth: columnWidth   // the app bar lines up with the page (see Main.qml)
++
++    // The biggest icons for which all the sections fit in `w` by `h`, with one, two or three sections side by side.
++    function fitOnePage(w, h) {
++        if (w < 700 || h <= 0)
++            return null
++        w = Math.min(w, 1500)
++        const counts = groups().map(g => g.items.length)
++        const gap = 24, heading = 18, topSpacing = 14, slimCards = 52, cards = 122
++        for (let icon = 76; icon >= 32; icon -= 2) {
++            const label = icon >= 52 ? 12 : 11
++            const cellHeight = icon + 4 + Math.ceil(label * 2.6) + 6
++            for (let across = 1; across <= 3; ++across) {
++                const section = Math.floor((w - gap * (across - 1)) / across)
++                const columns = Math.floor(section / Math.max(label === 12 ? 74 : 66, icon + 16))
++                let used = 0, bands = 0
++                for (let i = 0; i < counts.length; i += across) {
++                    used += heading + Math.ceil(Math.max(...counts.slice(i, i + across)) / columns) * cellHeight
++                    ++bands
++                }
++                // The Today cards take one short row when height is tight, and show the week when it isn't.
++                for (const slim of [false, true]) {
++                    const spare = h - (slim ? slimCards : cards) - topSpacing - used - (bands - 1) * 8
++                    if (spare >= 0 && (slim ? icon < 56 : icon >= 44))
++                        return { across: across, columns: columns, icon: icon, label: label, slim: slim, section: section, width: w,
++                                 cellHeight: cellHeight, cellWidth: Math.min(Math.floor(section / columns), icon + 72),
++                                 rowSpacing: 8 + Math.min(24, Math.floor(spare / bands)) }
++                }
++            }
++        }
++        return null
++    }
++
++    readonly property real columnWidth: fit ? fit.width : Math.min(width - Theme.gutter * 2, Theme.maxContentWidth)
+     // Four icons across a phone (cells of 72 px or more), more on wider screens.
+-    readonly property int columns: Math.max(4, Math.floor(columnWidth / 96))
+-    readonly property real cellWidth: Math.floor(columnWidth / columns)
++    readonly property int columns: fit ? fit.columns : Math.max(4, Math.floor(columnWidth / 96))
++    readonly property real cellWidth: fit ? fit.cellWidth : Math.floor(columnWidth / columns)
+     readonly property bool wide: columnWidth >= 560
+     // Short screens (phones in landscape): the Today cards shrink to one row, so the first row of icons still
+     // shows without scrolling.
+-    readonly property bool compact: height > 0 && height < 420
++    readonly property bool compact: fit ? fit.slim : height > 0 && height < 420
+ 
+     readonly property var daily: StatsStore.revision >= 0 ? StatsStore.dailySummary(StatsStore.today) : ({})
+     readonly property int dueCount: MistakeDeck.revision >= 0 ? MistakeDeck.dueCount(StatsStore.today) : 0
+@@ -319,7 +355,7 @@ Page {
+         id: cell
+         required property var modelData
+         width: page.cellWidth
+-        implicitHeight: cellColumn.implicitHeight + 16
++        implicitHeight: page.fit ? page.fit.cellHeight : cellColumn.implicitHeight + 16
+ 
+         Rectangle {
+             anchors.fill: parent
+@@ -333,13 +369,13 @@ Page {
+         Column {
+             id: cellColumn
+             anchors.horizontalCenter: parent.horizontalCenter
+-            y: 8
+-            width: parent.width - 8
+-            spacing: 6
++            y: page.fit ? 3 : 8
++            width: parent.width - (page.fit ? 4 : 8)
++            spacing: page.fit ? 4 : 6
+ 
+             AppIcon {
+                 anchors.horizontalCenter: parent.horizontalCenter
+-                size: page.cellWidth >= 84 ? 60 : 56
++                size: page.fit ? page.fit.icon : page.cellWidth >= 84 ? 60 : 56
+                 glyph: cell.modelData.glyph
+                 tint: cell.modelData.tint
+                 badge: page.badgeFor(cell.modelData.key)
+@@ -355,7 +391,7 @@ Page {
+                 // A thin dark outline keeps the label clear over the bright parts of the background scene.
+                 style: Text.Outline
+                 styleColor: Theme.textHalo
+-                font.pixelSize: 12
++                font.pixelSize: page.fit ? page.fit.label : 12
+                 horizontalAlignment: Text.AlignHCenter
+                 wrapMode: Text.WordWrap
+                 maximumLineCount: 2
+@@ -375,6 +411,7 @@ Page {
+     PageColumn {
+         id: body
+         anchors.fill: parent
++        maxWidth: page.fit ? page.fit.width : Theme.maxContentWidth
+         spacing: 14
+ 
+         // ---- Today ----
+@@ -388,7 +425,7 @@ Page {
+             Rectangle {
+                 id: dailyCard
+                 Layout.fillWidth: true
+-                implicitHeight: dailyColumn.implicitHeight + 28
++                implicitHeight: dailyColumn.implicitHeight + dailyColumn.anchors.margins * 2
+                 radius: Theme.radiusLarge
+                 // Today's card carries a soft accent glow from its left edge.
+                 gradient: Gradient {
+@@ -410,14 +447,14 @@ Page {
+                     anchors.left: parent.left
+                     anchors.right: parent.right
+                     anchors.top: parent.top
+-                    anchors.margins: 14
++                    anchors.margins: page.fit && page.fit.slim ? 8 : 14
+                     spacing: 12
+ 
+                     RowLayout {
+                         Layout.fillWidth: true
+                         spacing: 12
+                         AppIcon {
+-                            size: 44
++                            size: page.fit && page.fit.slim ? 36 : 44
+                             glyph: "☀"
+                             tint: Theme.accent
+                             badge: page.badgeFor("daily")
+@@ -468,7 +505,7 @@ Page {
+                         AccentButton {
+                             visible: page.daily.doneToday !== true
+                             Layout.fillWidth: false
+-                            implicitHeight: 40
++                            implicitHeight: page.fit && page.fit.slim ? 36 : 40
+                             implicitWidth: 84
+                             horizontalPadding: 8
+                             font.pixelSize: 14
+@@ -521,11 +558,13 @@ Page {
+             }
+ 
+             // Below the workout on phones, one above the other beside it on wide screens.
+-            ColumnLayout {
++            GridLayout {
++                columns: page.fit && page.fit.slim ? 2 : 1
+                 Layout.fillWidth: !page.wide
+                 Layout.fillHeight: page.wide
+-                Layout.preferredWidth: page.wide ? Math.round((page.columnWidth - 12) * 0.44) : -1
+-                spacing: page.wide ? 8 : 10
++                Layout.preferredWidth: page.wide ? Math.round((page.columnWidth - 12) * (page.fit && page.fit.slim ? 0.56 : 0.44)) : -1
++                rowSpacing: page.wide ? 8 : 10
++                columnSpacing: 12
+ 
+                 TodayCard {
+                     gameKey: "review"
+@@ -544,31 +583,41 @@ Page {
+         }
+ 
+         // ---- Launcher grid ----
+-        Repeater {
+-            model: page.groups()
++        GridLayout {
++            Layout.fillWidth: true
++            columns: page.fit ? page.fit.across : 1
++            columnSpacing: 24
++            rowSpacing: page.fit ? page.fit.rowSpacing : 14
+ 
+-            ColumnLayout {
+-                id: section
+-                required property var modelData
+-                Layout.fillWidth: true
+-                visible: modelData.items.length > 0
+-                spacing: 2
++            Repeater {
++                model: page.groups()
+ 
+-                SectionLabel {
+-                    Layout.leftMargin: 4
+-                    text: section.modelData.title
+-                }
+-                Grid {
+-                    columns: page.columns
+-                    Repeater {
+-                        model: section.modelData.items
+-                        LauncherCell {}
++                ColumnLayout {
++                    id: section
++                    required property var modelData
++                    Layout.fillWidth: !page.fit
++                    Layout.preferredWidth: page.fit ? page.fit.section : -1
++                    Layout.alignment: Qt.AlignTop
++                    visible: modelData.items.length > 0
++                    spacing: 2
++
++                    SectionLabel {
++                        Layout.leftMargin: 4
++                        text: section.modelData.title
++                    }
++                    Grid {
++                        columns: page.columns
++                        Repeater {
++                            model: section.modelData.items
++                            LauncherCell {}
++                        }
+                     }
+                 }
+             }
+         }
+ 
+         Label {
++            visible: !page.fit
+             Layout.fillWidth: true
+             Layout.topMargin: 4
+             text: "Touch and hold a game for details"
 diff --git a/app/qml/ImportPage.qml b/app/qml/ImportPage.qml
 index 73d0779..5176570 100644
 --- a/app/qml/ImportPage.qml
@@ -72,6 +286,67 @@ index 73d0779..5176570 100644
              }
          }
      }
+diff --git a/app/qml/Main.qml b/app/qml/Main.qml
+index 9765eb7..0334dd2 100644
+--- a/app/qml/Main.qml
++++ b/app/qml/Main.qml
+@@ -7,6 +7,8 @@ import QuantPrep
+ ApplicationWindow {
+     id: window
+     readonly property bool mobile: DeviceInsets.mobile
++    // A wide but short PC window (a laptop's browser): slimmer bars leave room for every game (see HomePage).
++    readonly property bool shortWindow: !mobile && chrome.width >= 700 && chrome.height < 700
+ 
+     // Phones and tablets always get the whole screen. On desktop (the Windows exe, Linux) DesktopWindow sizes
+     // and places the window (as last time, or a phone-like portrait about 88% of the screen's height on the
+@@ -169,7 +171,7 @@ ApplicationWindow {
+             background: PageBackground { overlays: false }
+             Material.elevation: 0
+             // Keep the title clear of the status bar and any notch.
+-            implicitHeight: 56 + DeviceInsets.top
++            implicitHeight: (window.shortWindow ? 48 : 56) + DeviceInsets.top
+ 
+             // In a wide window the title and actions line up with the page's centred content column.
+             RowLayout {
+@@ -178,7 +180,7 @@ ApplicationWindow {
+                 anchors.topMargin: DeviceInsets.top
+                 anchors.horizontalCenter: parent.horizontalCenter
+                 anchors.horizontalCenterOffset: (DeviceInsets.left - DeviceInsets.right) / 2
+-                width: Math.min(parent.width - 8 - DeviceInsets.left - DeviceInsets.right, Theme.maxContentWidth + 24)
++                width: Math.min(parent.width - 8 - DeviceInsets.left - DeviceInsets.right, (stack.currentItem && stack.currentItem.headerWidth || Theme.maxContentWidth) + 24)
+                 spacing: 0
+ 
+                 ToolButton {
+@@ -324,7 +326,7 @@ ApplicationWindow {
+             anchors.right: parent.right
+             anchors.bottom: parent.bottom
+             visible: stack.depth === 1
+-            barHeight: chrome.height < 520 ? 64 : 80
++            barHeight: window.shortWindow ? 58 : chrome.height < 520 ? 64 : 80
+             tabs: window.tabs
+             currentIndex: window.currentTab
+             onSelected: (index) => window.selectTab(index)
+diff --git a/app/qml/PageColumn.qml b/app/qml/PageColumn.qml
+index 76d794f..884296c 100644
+--- a/app/qml/PageColumn.qml
++++ b/app/qml/PageColumn.qml
+@@ -8,6 +8,7 @@ Flickable {
+     default property alias content: column.data
+     property int spacing: 12
+     property real extraBottom: 0
++    property real maxWidth: Theme.maxContentWidth
+     // Stretch the column to the page height so items with Layout.fillHeight can grow; it still scrolls when too tall.
+     property bool fillHeight: false
+ 
+@@ -33,7 +34,7 @@ Flickable {
+ 
+     ColumnLayout {
+         id: column
+-        width: Math.min(flick.width - Theme.gutter * 2, Theme.maxContentWidth)
++        width: Math.min(flick.width - Theme.gutter * 2, flick.maxWidth)
+         x: (flick.width - width) / 2
+         y: 8
+         height: flick.fillHeight ? Math.max(implicitHeight, flick.height - Theme.gutter - 8 - flick.extraBottom) : implicitHeight
 diff --git a/app/qml/QuestionDetailPage.qml b/app/qml/QuestionDetailPage.qml
 index 58cb170..6f8334c 100644
 --- a/app/qml/QuestionDetailPage.qml
