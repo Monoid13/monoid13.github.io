@@ -1,0 +1,327 @@
+diff --git a/app/CMakeLists.txt b/app/CMakeLists.txt
+index 8aebe6b..85f4064 100644
+--- a/app/CMakeLists.txt
++++ b/app/CMakeLists.txt
+@@ -149,6 +149,7 @@ qt_add_qml_module(QuantPrep
+         src/marketmaker.h src/marketmaker.cpp
+         src/etftrader.h src/etftrader.cpp
+         src/backup.h src/backup.cpp
++        src/webfiles.h src/webfiles.cpp
+         src/persist.h src/persist.cpp
+         src/optionsgame.h src/optionsgame.cpp
+         src/bettinggame.h src/bettinggame.cpp
+@@ -220,6 +221,15 @@ set_target_properties(QuantPrep PROPERTIES
+     QT_ANDROID_PACKAGE_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/android
+ )
+ 
++if(EMSCRIPTEN)
++    # The page that hosts the app sets the form factor (ENV) and keeps the data folder in the browser (IDBFS).
++    set_target_properties(QuantPrep PROPERTIES
++        QT_WASM_EXTRA_EXPORTED_METHODS "ENV,IDBFS,addRunDependency,removeRunDependency")
++    target_link_options(QuantPrep PRIVATE -lidbfs.js)
++    # The browser's file picker and downloads (see src/webfiles.cpp).
++    target_link_libraries(QuantPrep PRIVATE Qt6::GuiPrivate)
++endif()
++
+ if(MSVC)
+     target_compile_options(QuantPrep PRIVATE /utf-8)
+ endif()
+diff --git a/app/qml/GameCatalog.qml b/app/qml/GameCatalog.qml
+index 8683c8d..e3a3aaa 100644
+--- a/app/qml/GameCatalog.qml
++++ b/app/qml/GameCatalog.qml
+@@ -288,7 +288,7 @@ QtObject {
+           statsKeys: ["tworules"],
+           subtitle: "90 seconds: where the digit sits says the rule, odd or even, under or over 5, prime or "
+                     + "not. +1 right, −1 wrong." },
+-        { key: "reaction", name: "Reaction Time", glyph: "⏱", tint: Theme.accent, section: "GAMES", tag: "REFLEX",
++        { key: "reaction", name: "Reaction Time", glyph: Qt.platform.os === "wasm" ? "◷" : "⏱", tint: Theme.accent, section: "GAMES", tag: "REFLEX",
+           page: "ReactionPage", keywords: "reaction speed reflex green tap",
+           statsKeys: ["reaction"],
+           subtitle: "Tap the moment the panel turns green. Five rounds, averaged; tapping early restarts "
+diff --git a/app/qml/ImportPage.qml b/app/qml/ImportPage.qml
+index 73d0779..5176570 100644
+--- a/app/qml/ImportPage.qml
++++ b/app/qml/ImportPage.qml
+@@ -37,7 +37,18 @@ Page {
+             AccentButton {
+                 outlined: true
+                 text: "Paste"
+-                onClicked: input.text = QuestionBank.clipboardText()
++                onClicked: {
++                    if (!WebFiles.available) {
++                        input.text = QuestionBank.clipboardText()
++                        return
++                    }
++                    WebFiles.paste(text => {
++                        if (text === undefined)
++                            page.message = "The browser didn't allow pasting here. Allow it, or paste into the box yourself."
++                        else
++                            input.text = text
++                    })
++                }
+             }
+             AccentButton {
+                 text: "Import"
+@@ -82,7 +93,7 @@ Page {
+                 wrapMode: Text.WrapAnywhere
+                 color: Theme.textMuted
+                 font.pixelSize: 11
+-                text: "Stored at " + QuestionBank.storagePath()
++                text: WebFiles.available ? "Saved in this browser" : "Stored at " + QuestionBank.storagePath()
+             }
+         }
+     }
+diff --git a/app/qml/QuestionDetailPage.qml b/app/qml/QuestionDetailPage.qml
+index 58cb170..6f8334c 100644
+--- a/app/qml/QuestionDetailPage.qml
++++ b/app/qml/QuestionDetailPage.qml
+@@ -96,11 +96,13 @@ Page {
+         nameFilters: ["Images (*.jpg *.jpeg *.png *.heic *.webp *.gif *.bmp)"]
+         // On iOS, starting in the Pictures folder opens the photo library.
+         currentFolder: StandardPaths.standardLocations(StandardPaths.PicturesLocation)[0]
+-        onAccepted: {
+-            const problem = QuestionBank.addPhoto(page.questionId, selectedFile)
+-            page.toast = problem !== "" ? problem : "Photo added"
+-            toastTimer.restart()
+-        }
++        onAccepted: page.addPhoto(selectedFile)
++    }
++
++    function addPhoto(file) {
++        const problem = QuestionBank.addPhoto(questionId, file)
++        toast = problem !== "" ? problem : "Photo added"
++        toastTimer.restart()
+     }
+ 
+     Timer {
+@@ -365,7 +367,7 @@ Page {
+                     implicitHeight: 44
+                     font.pixelSize: 14
+                     text: "Add from photos"
+-                    onClicked: photoPicker.open()
++                    onClicked: WebFiles.available ? WebFiles.open("image/*", url => page.addPhoto(url)) : photoPicker.open()
+                 }
+             }
+         }
+diff --git a/app/qml/QuestionEditPage.qml b/app/qml/QuestionEditPage.qml
+index a59f267..2de1730 100644
+--- a/app/qml/QuestionEditPage.qml
++++ b/app/qml/QuestionEditPage.qml
+@@ -269,7 +269,7 @@ Page {
+                 implicitHeight: 44
+                 font.pixelSize: 14
+                 text: "Add image"
+-                onClicked: imagePicker.open()
++                onClicked: WebFiles.available ? WebFiles.open("image/*", url => page.addImage(url)) : imagePicker.open()
+             }
+         }
+ 
+diff --git a/app/qml/SettingsPage.qml b/app/qml/SettingsPage.qml
+index b8e2555..7d5553b 100644
+--- a/app/qml/SettingsPage.qml
++++ b/app/qml/SettingsPage.qml
+@@ -39,6 +39,14 @@ Page {
+     }
+ 
+     function exportBackup() {
++        if (WebFiles.available) {
++            const file = WebFiles.temporaryUrl(Backup.suggestedFileName())
++            const saved = Backup.exportTo(file)
++            if (saved.ok)
++                WebFiles.download(file)
++            showBackupResult(saved, "Backup downloaded: " + saved.summary + ".")
++            return
++        }
+         if (Backup.saveDialogSupported) {
+             exportDialog.open()
+             return
+@@ -67,15 +75,24 @@ Page {
+         fileMode: FileDialog.OpenFile
+         nameFilters: ["Toilet Trader backup (*.json)", "All files (*)"]
+         currentFolder: StandardPaths.standardLocations(StandardPaths.DocumentsLocation)[0]
+-        onAccepted: {
+-            const info = Backup.inspect(selectedFile)
+-            if (!info.ok) {
+-                page.showBackupResult(info, "")
+-                return
+-            }
+-            page.pendingImport = { url: selectedFile, created: info.created, app: info.app, summary: info.summary }
+-            confirmImport.open()
++        onAccepted: page.checkBackup(selectedFile)
++    }
++
++    function importBackup() {
++        if (WebFiles.available)
++            WebFiles.open(".json,application/json", url => page.checkBackup(url))
++        else
++            importDialog.open()
++    }
++
++    function checkBackup(file) {
++        const info = Backup.inspect(file)
++        if (!info.ok) {
++            showBackupResult(info, "")
++            return
+         }
++        pendingImport = { url: file, created: info.created, app: info.app, summary: info.summary }
++        confirmImport.open()
+     }
+ 
+     Dialog {
+@@ -415,7 +432,7 @@ Page {
+                     font.pixelSize: 15
+                     variant: "tonal"
+                     text: "Import backup"
+-                    onClicked: importDialog.open()
++                    onClicked: page.importBackup()
+                 }
+             }
+             AccentButton {
+@@ -437,7 +454,7 @@ Page {
+             }
+             Label {
+                 Layout.fillWidth: true
+-                text: "Storage: " + StorageStatus.dataFolder
++                text: (WebFiles.available ? "Saved in this browser" : "Storage: " + StorageStatus.dataFolder)
+                       + (StorageStatus.lastSaved !== "" ? " · last saved " + StorageStatus.lastSaved : "")
+                 color: Theme.textMuted
+                 font.pixelSize: Theme.fontLabel
+diff --git a/app/src/webfiles.cpp b/app/src/webfiles.cpp
+new file mode 100644
+index 0000000..a4d41a6
+--- /dev/null
++++ b/app/src/webfiles.cpp
+@@ -0,0 +1,96 @@
++#include "webfiles.h"
++
++#include <QDir>
++#include <QFile>
++#include <QFileInfo>
++
++#ifdef Q_OS_WASM
++#include <QtCore/private/qstdweb_p.h>
++#include <QtGui/private/qwasmlocalfileaccess_p.h>
++
++#include <emscripten/val.h>
++
++#include <memory>
++#include <string>
++#endif
++
++WebFiles::WebFiles(QObject* parent)
++    : QObject(parent)
++{
++}
++
++bool WebFiles::available() const
++{
++#ifdef Q_OS_WASM
++    return true;
++#else
++    return false;
++#endif
++}
++
++QUrl WebFiles::temporaryUrl(const QString& fileName) const
++{
++    const QString dir = QDir::tempPath() + QStringLiteral("/webfiles");
++    QDir().mkpath(dir);
++    return QUrl::fromLocalFile(dir + QLatin1Char('/') + QFileInfo(fileName).fileName());
++}
++
++void WebFiles::open(const QString& accept, const QJSValue& callback)
++{
++#ifdef Q_OS_WASM
++    struct Picked {
++        QByteArray bytes;
++        QString name;
++    };
++    const auto picked = std::make_shared<Picked>();
++    QWasmLocalFileAccess::openFile(
++        accept.toStdString(), [](bool) {},
++        [picked](uint64_t size, const std::string& name) {
++            picked->bytes.resize(qsizetype(size));
++            picked->name = QString::fromStdString(name);
++            return picked->bytes.data();
++        },
++        [this, picked, callback] {
++            const QUrl url = temporaryUrl(picked->name);
++            QFile file(url.toLocalFile());
++            if (!file.open(QIODevice::WriteOnly) || file.write(picked->bytes) != picked->bytes.size())
++                return;
++            file.close();
++            callback.call({QJSValue(url.toString())});
++        });
++#else
++    Q_UNUSED(accept)
++    Q_UNUSED(callback)
++#endif
++}
++
++void WebFiles::paste(const QJSValue& callback) const
++{
++#ifdef Q_OS_WASM
++    const emscripten::val clipboard = emscripten::val::global("navigator")["clipboard"];
++    if (clipboard.isUndefined() || clipboard["readText"].isUndefined()) {
++        callback.call({QJSValue()});
++        return;
++    }
++    qstdweb::PromiseCallbacks callbacks;
++    callbacks.thenFunc = [callback](emscripten::val text) {
++        callback.call({QJSValue(QString::fromEcmaString(text))});
++    };
++    callbacks.catchFunc = [callback](emscripten::val) { callback.call({QJSValue()}); };
++    qstdweb::Promise::make(clipboard, QStringLiteral("readText"), std::move(callbacks));
++#else
++    Q_UNUSED(callback)
++#endif
++}
++
++bool WebFiles::download(const QUrl& url) const
++{
++    QFile file(url.toLocalFile());
++    if (!available() || !file.open(QIODevice::ReadOnly))
++        return false;
++#ifdef Q_OS_WASM
++    QWasmLocalFileAccess::saveFile(file.readAll(), QFileInfo(file).fileName().toStdString());
++#endif
++    file.close();
++    return file.remove();
++}
+diff --git a/app/src/webfiles.h b/app/src/webfiles.h
+new file mode 100644
+index 0000000..5bef642
+--- /dev/null
++++ b/app/src/webfiles.h
+@@ -0,0 +1,30 @@
++#pragma once
++
++#include <QJSValue>
++#include <QObject>
++#include <QString>
++#include <QUrl>
++#include <QtQml/qqmlregistration.h>
++
++// Files in the browser version, where the app cannot see the visitor's disk: the browser's own file picker
++// hands over a copy, and saving is a download. Elsewhere `available` is false and the pages use FileDialog.
++class WebFiles : public QObject {
++    Q_OBJECT
++    QML_ELEMENT
++    QML_SINGLETON
++
++    Q_PROPERTY(bool available READ available CONSTANT)
++
++public:
++    explicit WebFiles(QObject* parent = nullptr);
++
++    bool available() const;
++    // Opens the picker. `accept` is as in <input type=file>; `callback` gets the URL of a temporary copy.
++    Q_INVOKABLE void open(const QString& accept, const QJSValue& callback);
++    // Where to write a file that download() then hands to the browser.
++    Q_INVOKABLE QUrl temporaryUrl(const QString& fileName) const;
++    Q_INVOKABLE bool download(const QUrl& file) const;
++    // Reads the clipboard, which a browser only gives up later and may ask about; `callback` gets the text,
++    // or nothing if it was refused.
++    Q_INVOKABLE void paste(const QJSValue& callback) const;
++};
