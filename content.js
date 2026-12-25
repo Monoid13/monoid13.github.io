@@ -118,20 +118,6 @@ window.SITE = {
       "sections": "theorems, tripos"
     },
     {
-      "title": "道家",
-      "slug": "daoism",
-      "intro": "",
-      "sections": "iching, bazi, ziwei, xingjie, ganzhi",
-      "group": "Subpages"
-    },
-    {
-      "title": "佛家",
-      "slug": "buddhism",
-      "intro": "敬请期待。",
-      "sections": "",
-      "group": "Subpages"
-    },
-    {
       "title": "Toilet Trader",
       "url": "toilet-trader/",
       "group": "Subpages"
