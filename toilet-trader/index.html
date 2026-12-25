@@ -18,13 +18,15 @@
     #note { flex: none; margin: 0; padding: 6px 14px; font-size: 14px; text-align: center; background: #5a2a22; color: #fff; }
     #note[hidden] { display: none; }
     main { flex: 1; min-height: 0; position: relative; }
-    #screen { position: absolute; inset: 0; touch-action: none; }
+    #screen { position: absolute; inset: 0; touch-action: none; isolation: isolate; }
     #loading { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
       padding: 24px; text-align: center; background: #08171f; }
     #loading[hidden] { display: none; }
     #loading img { width: 84px; height: 84px; border-radius: 18px; }
     #loading h1 { margin: 0; font: 600 34px/1.1 "Cormorant Garamond", Georgia, serif; }
     #loading p { margin: 0; color: #8ea6b3; max-width: 34em; }
+    #retry { padding: 9px 20px; border: 1px solid #c9a227; border-radius: 8px; background: transparent; color: #d4b552; font: inherit; cursor: pointer; }
+    #retry[hidden], progress[hidden] { display: none; }
     progress { width: min(260px, 70vw); height: 6px; accent-color: #c9a227; }
   </style>
 </head>
@@ -38,11 +40,12 @@
       <h1>Toilet Trader</h1>
       <progress id="bar" max="1" value="0" aria-label="Loading"></progress>
       <p id="status" role="status">Loading…</p>
+      <button id="retry" type="button" hidden>Try again</button>
       <noscript><p>This page needs JavaScript.</p></noscript>
     </div>
   </main>
-  <script src="qtloader.js?v=76fa46dfa0"></script>
-  <script src="ToiletTrader.js?v=76fa46dfa0"></script>
-  <script src="run.js?v=76fa46dfa0"></script>
+  <script src="qtloader.js?v=22f19c275b"></script>
+  <script src="ToiletTrader.js?v=22f19c275b"></script>
+  <script src="run.js?v=22f19c275b"></script>
 </body>
 </html>

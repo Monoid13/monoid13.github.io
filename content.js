@@ -90,7 +90,7 @@ window.SITE = {
       {
         "name": "Toilet Trader",
         "url": "toilet-trader/",
-        "text": "57 quant interview games in C++ / Qt, from mental maths to market making and poker. Play it here"
+        "text": "58 quant interview games in C++ / Qt, from mental maths to market making and poker. Play it here"
       }
     ]
   },
@@ -141,7 +141,9 @@ window.SITE = {
     "bazi",
     "ziwei",
     "xingjie",
-    "ganzhi"
+    "ganzhi",
+    "flashcards",
+    "questions"
   ],
   "highlights": {
     "show": false,
