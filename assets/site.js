@@ -431,8 +431,9 @@
     if (!list.length) return "";
     return '<section class="hp" aria-label="' + esc(hp.title || "Projects") + '"><h2 class="hp-title">' + esc(hp.title || "Projects") + '</h2><ul class="hp-list">' +
       list.map(function (x) {
-        var u = safeUrl(x.url);
-        return '<li><span class="hp-name">' + (u ? a(esc(x.name), u) : esc(x.name)) + (safeUrl(x.download) ? a("Download", x.download, "hp-get") : "") + "</span>" + (x.text ? '<span class="hp-sub">' + inline(x.text) + "</span>" : "") + "</li>";
+        var u = safeUrl(x.url), end = x.blueEnd || "", split = end && x.name.slice(-end.length) === end;   // blueEnd: the last letters of the name, in light blue
+        var name = split ? esc(x.name.slice(0, -end.length)) + '<span class="hp-blue">' + esc(end) + "</span>" : esc(x.name);
+        return '<li><span class="hp-name">' + (u ? a(name, u) : name) + (safeUrl(x.download) ? a("Download", x.download, "hp-get") : "") + "</span>" + (x.text ? '<span class="hp-sub">' + inline(x.text) + "</span>" : "") + (x.sanskrit ? '<span class="hp-sub hp-sa" lang="sa">' + esc(x.sanskrit) + "</span>" : "") + "</li>";
       }).join("") + "</ul></section>";
   }
 
