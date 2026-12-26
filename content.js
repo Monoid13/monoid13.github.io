@@ -70,6 +70,7 @@ window.SITE = {
       {
         "name": "VatayanaOS",
         "url": "https://github.com/Monoid13/VatayanaOS",
+        "download": "https://github.com/Monoid13/VatayanaOS/releases/latest",
         "text": "Linux desktop built on Kubuntu that feels familiar to Windows users"
       },
       {
