@@ -432,7 +432,7 @@
     return '<section class="hp" aria-label="' + esc(hp.title || "Projects") + '"><h2 class="hp-title">' + esc(hp.title || "Projects") + '</h2><ul class="hp-list">' +
       list.map(function (x) {
         var u = safeUrl(x.url);
-        return '<li><span class="hp-name">' + (u ? a(esc(x.name), u) : esc(x.name)) + "</span>" + (x.text ? '<span class="hp-sub">' + inline(x.text) + "</span>" : "") + "</li>";
+        return '<li><span class="hp-name">' + (u ? a(esc(x.name), u) : esc(x.name)) + (safeUrl(x.download) ? a("Download", x.download, "hp-get") : "") + "</span>" + (x.text ? '<span class="hp-sub">' + inline(x.text) + "</span>" : "") + "</li>";
       }).join("") + "</ul></section>";
   }
 
